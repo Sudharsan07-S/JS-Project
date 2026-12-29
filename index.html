@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Business Card Maker</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <h1>Digital Business Card Maker</h1>
+    <nav id="tabs" aria-label="Sections">
+      <button type="button" data-tab="design" aria-current="page">Designer</button>
+      <button type="button" data-tab="gallery">Gallery</button>
+      <button type="button" data-tab="batch">CSV batch</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="view-design" class="designer">
+      <form id="form" autocomplete="off">
+        <details open>
+          <summary>Card</summary>
+          <label>Card title <input name="title" maxlength="60"></label>
+          <label>Template <select name="template"></select></label>
+          <label>Font pairing <select name="font"></select></label>
+        </details>
+        <details open>
+          <summary>Details</summary>
+          <label>Name <input name="d.name" maxlength="60"></label>
+          <label>Designation <input name="d.designation" maxlength="60"></label>
+          <label>Company <input name="d.company" maxlength="60"></label>
+          <label>Tagline <input name="d.tagline" maxlength="90"></label>
+          <label>Phone <input name="d.phone" type="tel" maxlength="30"></label>
+          <label>Email <input name="d.email" type="email" maxlength="80"></label>
+          <label>Website <input name="d.website" maxlength="80"></label>
+          <label>Address <input name="d.address" maxlength="100"></label>
+          <label>LinkedIn <input name="d.linkedin" maxlength="80"></label>
+          <label>GitHub <input name="d.github" maxlength="80"></label>
+          <label>Back note <textarea name="d.note" rows="2" maxlength="120"></textarea></label>
+        </details>
+        <details>
+          <summary>Fields visible on card</summary>
+          <fieldset id="visible" class="checks">
+            <legend class="sr">Fields visible on card</legend>
+          </fieldset>
+        </details>
+        <details>
+          <summary>Colours</summary>
+          <div class="colours">
+            <label>Background <input type="color" name="c.bg"></label>
+            <label>Text <input type="color" name="c.text"></label>
+            <label>Accent <input type="color" name="c.accent"></label>
+          </div>
+          <button type="button" id="resetColours">Use template colours</button>
+          <p id="contrast" class="status" role="status"></p>
+        </details>
+        <details>
+          <summary>Logo or photo</summary>
+          <label>Upload image <input type="file" id="logoFile"
+              accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+          <label>Shape <select name="l.shape">
+              <option value="circle">Circle</option>
+              <option value="rounded">Rounded square</option>
+            </select></label>
+          <label>Size <input type="range" name="l.size" min="10" max="60"></label>
+          <label>Horizontal position <input type="range" name="l.x" min="0" max="100"></label>
+          <label>Vertical position <input type="range" name="l.y" min="0" max="100"></label>
+          <button type="button" id="removeLogo">Remove image</button>
+          <p id="logoStatus" class="status" role="status"></p>
+        </details>
+        <details>
+          <summary>QR code (back side)</summary>
+          <label class="inline"><input type="checkbox" name="q.enabled"> Show QR code</label>
+          <label>QR contains <select name="q.mode">
+              <option value="vcard">vCard (contact details)</option>
+              <option value="link">Link (website / portfolio)</option>
+            </select></label>
+          <label>Link <input name="q.value" placeholder="Leave empty to use Website" maxlength="300"></label>
+          <label>Position <select name="q.position">
+              <option value="left">Left</option>
+              <option value="center">Centre</option>
+              <option value="right">Right</option>
+              <option value="top-left">Top left</option>
+              <option value="top-right">Top right</option>
+              <option value="bottom-left">Bottom left</option>
+              <option value="bottom-right">Bottom right</option>
+            </select></label>
+          <label class="inline"><input type="checkbox" name="q.logo"> Put the uploaded logo in the QR centre</label>
+          <p id="qrStatus" class="status" role="status"></p>
+        </details>
+      </form>
+
+      <div class="stage">
+        <figure>
+          <figcaption>Front</figcaption><canvas id="front" role="img" aria-label="Card front preview"></canvas>
+        </figure>
+        <details class="mover">
+          <summary>Move items on the front</summary>
+          <p class="status">Drag text or the logo on the front preview. Items snap to the grid, centre and margins.
+            Keyboard: choose an item, then use the arrow buttons.</p>
+          <label>Item <select id="moveItem"></select></label>
+          <div class="buttons" id="nudge">
+            <button type="button" data-dx="-10" data-dy="0">← Left</button><button type="button" data-dx="10"
+              data-dy="0">Right →</button>
+            <button type="button" data-dx="0" data-dy="-10">↑ Up</button><button type="button" data-dx="0"
+              data-dy="10">↓ Down</button>
+            <button type="button" id="resetLayout">Reset layout</button>
+          </div>
+        </details>
+        <figure>
+          <figcaption>Back</figcaption><canvas id="back" role="img" aria-label="Card back preview"></canvas>
+        </figure>
+
+        <div class="panel" aria-labelledby="exportH">
+          <h2 id="exportH">Save and export</h2>
+          <div class="buttons">
+            <button type="button" id="save" class="primary">Save card</button>
+            <button type="button" id="newCard">New card</button>
+            <button type="button" id="pngFront">PNG front</button>
+            <button type="button" id="pngBack">PNG back</button>
+            <button type="button" id="vcf">Download .vcf</button>
+            <button type="button" id="share">Copy share link</button>
+            <button type="button" id="print">Print sheet / PDF</button>
+          </div>
+          <label class="inline"><input type="checkbox" id="bleed" checked> 3 mm bleed on print sheet</label>
+          <label class="inline"><input type="checkbox" id="guide"> Dashed cutting guide</label>
+          <label class="inline">Print <select id="printSide">
+              <option value="oneside" selected>Front and back on one page (with QR)</option>
+              <option value="both">Front and back pages (2-sided)</option>
+              <option value="front">Front only</option>
+              <option value="back">Back only</option>
+            </select></label>
+          <input id="shareUrl" readonly hidden aria-label="Share link">
+          <p id="msg" class="status" role="status"></p>
+          <details>
+            <summary>Tap to share (NFC)</summary>
+            <p>NFC lets a phone read a small tag by touching it. To share your card with a tap:</p>
+            <ol>
+              <li>Deploy this site, then press “Copy share link”.</li>
+              <li>Buy a blank NTAG216 sticker (about 880 bytes of memory).</li>
+              <li>Use an NFC writing app to write a <strong>URL</strong> record. Long links will not fit, so write your
+                portfolio address or use a link shortener.</li>
+              <li>Stick the tag on the back of a card. Tapping an NFC-enabled phone opens the link.</li>
+            </ol>
+            <p>This app explains the process; it does not write tags itself.</p>
+          </details>
+        </div>
+        <div class="sr" id="summary" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="view-gallery" hidden>
+      <h2>Saved cards</h2>
+      <div id="gallery" class="grid"></div>
+    </section>
+
+    <section id="view-batch" hidden>
+      <h2>Batch cards from a CSV file</h2>
+      <div class="panel">
+        <p>One row per person. The design (template, colours, font, logo, QR) comes from the card open in the Designer.
+        </p>
+        <div class="buttons"><button type="button" id="csvSample">Download sample CSV</button></div>
+        <label>CSV file <input type="file" id="csvFile" accept=".csv,text/csv"></label>
+        <p id="batchMsg" class="status" role="status"></p>
+        <div class="buttons" id="batchActions" hidden>
+          <button type="button" id="batchZip" class="primary">Download all PNGs (.zip)</button>
+          <button type="button" id="batchPrint">Print sheets / PDF</button>
+          <button type="button" id="batchSave">Add all to Gallery</button>
+        </div>
+      </div>
+      <div id="batchList" class="grid"></div>
+    </section>
+
+    <section id="view-shared" hidden>
+      <h2>Shared card</h2>
+      <div class="shared">
+        <div id="flip" class="flip">
+          <canvas id="sharedFront" role="img" aria-label="Card front"></canvas>
+          <canvas id="sharedBack" role="img" aria-label="Card back"></canvas>
+        </div>
+        <button type="button" id="flipBtn" aria-pressed="false">Flip card</button>
+      </div>
+      <div id="sharedText" class="panel"></div>
+      <div class="buttons"><button type="button" id="sharedVcf" class="primary">Save contact (.vcf)</button>
+        <a href="index.html" id="makeOwn">Make your own card</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="sheet" aria-hidden="true"></div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/extras.js"></script>
+</body>
+
+</html>
